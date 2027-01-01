@@ -127,16 +127,18 @@ iso_fun_lists = None, iso_fun_index = None, tol = 1.0E-5):
                 iso_fun_lists.append([Quad, Sips,])
             if ii == 4:
                 iso_fun_lists.append([DSLa,])
-    if iso_fun_index == None:
-        iso_fun_index = []
-        iso_fun_index.append(["Langmuir","Freundlich"])
-        iso_fun_index.append(["Quadratic","Sips"])
-        iso_fun_index.append(["Dual-site Langmuire"])
-        '''
-        for isolii in iso_fun_lists:
-            indx_tmp = list(range(len(isolii)))
-            iso_fun_index.append(indx_tmp)
-        '''
+    if iso_fun_index is None:
+        # Resolve labels from the actual candidate functions, not their list
+        # positions in the default [2, 3, 4] parameter families.
+        default_names = (
+            (Lang, "Langmuir"), (Freu, "Freundlich"),
+            (Quad, "Quadratic"), (Sips, "Sips"), (DSLa, "Dual-site Langmuire"),
+        )
+        iso_fun_index = [
+            [next((name for candidate, name in default_names if fn is candidate),
+                  getattr(fn, "__name__", type(fn).__name__)) for fn in group]
+            for group in iso_fun_lists
+        ]
     optfn_list = []
     optx_list = []
     iso_best_list = []
